@@ -5,6 +5,7 @@ import { family, fitness, holder } from './records.js';
 import { accessPage, benefitsPage, boardCharts, bulletinsPage, carnetPage, courtsPage, seedCallout } from './extras.js';
 import { applicationPage, applicationsAdminPage, eventsAdminPage, eventsPage, guestsPage, reportsPage, requestsAdminPage, requestsPage, servicesBoard, waitlistControls } from './servicios-ui.js';
 import { adjustmentsPage, adminTasks, collectionsPage, debitsPage, expensesPage, freeDebtPage, importPage, resultPage } from './administracion-ui.js';
+import { medicalCertCard, operacionAdminPage } from './operacion-ui.js';
 
 const paths = {
   inicio:'<path d="m3 10 9-7 9 7v10H3zM9 20v-6h6v6"/>',
@@ -198,7 +199,8 @@ function profile(state) {
       '<button class="button primary">Guardar en la demo</button></form>')+
     '<div class="stack">'+card('Preferencias de avisos','<form id="preferences-form"><label class="option"><input name="account" type="checkbox" '+(account.preferences.account?'checked':'')+'> Avisos de cuenta</label>'+
       '<label class="option"><input name="news" type="checkbox" '+(account.preferences.news?'checked':'')+'> Novedades del club</label><button class="button primary">Guardar preferencias</button></form>')+
-      card('Acceso al club','<div class="actions">'+external('clave','Cambiar contraseña')+external('inicio','Ingresar al portal oficial')+'</div>')+'</div></div>';
+      card('Acceso al club','<div class="actions">'+external('clave','Cambiar contraseña')+external('inicio','Ingresar al portal oficial')+'</div>')+
+      medicalCertCard(state)+'</div></div>';
 }
 
 export function activeNotices(account) {
@@ -344,6 +346,7 @@ function adminPage(state,id,role='direccion') {
     return top+card('Movimientos de empleados',rows || empty('Los movimientos nuevos quedarán registrados acá.'));
   }
   if (id === 'panel') return top+seedCallout(state,role)+managementPage(state);
+  if (id === 'operacion') return operacionAdminPage(state,role);
   if (id === 'comunicados') return bulletinsPage(state,role);
   if (id === 'ingreso') return accessPage(state,role);
   if (id === 'solicitudes') return applicationsAdminPage(state,role);

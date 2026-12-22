@@ -1,6 +1,6 @@
 const VERSION = 'ccba-portal-v13';
 const SHELL = [
-  './', './index.html', './styles.css', './app.js', './views.js', './domain.js', './records.js', './platform.js', './data.js', './ui.js', './treasury.js', './club.js', './extras.js', './qr.js', './servicios.js', './servicios-ui.js', './administracion.js', './administracion-ui.js',
+  './', './index.html', './styles.css', './app.js', './views.js', './domain.js', './records.js', './platform.js', './data.js', './ui.js', './treasury.js', './club.js', './extras.js', './qr.js', './servicios.js', './servicios-ui.js', './administracion.js', './administracion-ui.js', './operacion.js', './operacion-ui.js',
   './manifest.webmanifest', './assets/escudo-ccba.png', './assets/icon-192.png',
   './assets/icon-512.png', './assets/maskable-512.png'
 ].map(path => new URL(path, self.registration.scope).href);

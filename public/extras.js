@@ -5,6 +5,7 @@ import {
   accessReasons, agingBuckets, audience, benefits, bookingBlocked, bulletinReads, collectionRate, memberToken,
   monthlyCollections, qrSvg, reminderDraft, segments, standing
 } from './club.js';
+import { findCourtBlock } from './operacion.js';
 
 const weekday = new Intl.DateTimeFormat('es-AR', {timeZone:'UTC', weekday:'short'});
 const dayNumber = new Intl.DateTimeFormat('es-AR', {timeZone:'UTC', day:'numeric', month:'short'});
@@ -74,7 +75,7 @@ export function courtsPage(state, sport, chosen) {
   const blocked = bookingBlocked(account, day);
   const mine = new Set(account.reservations.map(item => item.id));
   const chips = '<nav class="day-chips" aria-label="Elegí el día">'+dates.map(item => {
-    const free = slots.filter(slot => slot.date === item && (!sport || slot.sport === sport) && !isSlotOccupied(state, slot.id)).length;
+    const free = slots.filter(slot => slot.date === item && (!sport || slot.sport === sport) && !isSlotOccupied(state, slot.id) && !findCourtBlock(state, slot)).length;
     return '<a href="#turnos/'+item+'" '+(item === date ? 'aria-current="date"' : '')+'><small>'+weekday.format(new Date(item+'T12:00:00Z'))+'</small><strong>'+
       dayNumber.format(new Date(item+'T12:00:00Z'))+'</strong><span>'+free+' libres</span></a>';
   }).join('')+'</nav>';
@@ -84,7 +85,14 @@ export function courtsPage(state, sport, chosen) {
     return '<div class="court"><div class="court-name">'+box('turnos')+'<div><strong>'+escapeHtml(place)+'</strong><small>'+escapeHtml(times[0].sport)+' · 60 minutos</small></div></div><div class="slots">'+
       times.map(slot => {
         if (mine.has(slot.id)) return '<span class="slot mine">'+slot.time+'<small>Tu turno</small></span>';
-        if (isSlotOccupied(state, slot.id)) return '<span class="slot taken">'+slot.time+'<small>Ocupado</small></span>';
+        const courtBlock = findCourtBlock(state, slot);
+        if (courtBlock) return '<span class="slot taken" title="'+escapeHtml(courtBlock.reason)+'">'+slot.time+'<small>Bloqueado</small></span>';
+        if (isSlotOccupied(state, slot.id)) {
+          const waiting = (state.courtWaitlist || []).some(entry => entry.slotId === slot.id && entry.member === state.memberId && entry.status === 'waiting');
+          return waiting
+            ? '<button type="button" class="slot taken" data-action="leave-court-wait" data-value="'+escapeHtml(slot.id)+'">'+slot.time+'<small>En espera</small></button>'
+            : '<button type="button" class="slot taken" data-action="join-court-wait" data-value="'+escapeHtml(slot.id)+'">'+slot.time+'<small>Ocupado · Esperar</small></button>';
+        }
         return '<button type="button" class="slot" data-action="book" data-value="'+escapeHtml(slot.id)+'" '+(blocked ? 'disabled' : '')+'>'+slot.time+'<small>Libre</small></button>';
       }).join('')+'</div></div>';
   }).join('');

@@ -4,7 +4,7 @@ import { Script } from 'node:vm';
 
 const publicDir = new URL('../public/',import.meta.url);
 const readPublic = name => readFile(new URL(name,publicDir),'utf8');
-const modules = ['data.js','domain.js','records.js','qr.js','club.js','servicios.js','administracion.js','platform.js','treasury.js','ui.js','extras.js','servicios-ui.js','administracion-ui.js','views.js','app.js'];
+const modules = ['data.js','domain.js','records.js','qr.js','club.js','servicios.js','administracion.js','operacion.js','platform.js','treasury.js','ui.js','extras.js','servicios-ui.js','administracion-ui.js','operacion-ui.js','views.js','app.js'];
 const source = (await Promise.all(modules.map(readPublic))).map(text => text
   .replace(/^import\s*\{[^}]+\}\s*from\s*'\.\/[^']+';\s*/gm,'')
   .replace(/^import\s+\*\s+as\s+\w+\s+from\s*'\.\/[^']+';\s*/gm,'')

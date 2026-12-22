@@ -135,3 +135,15 @@ test('becas porcentuales y mensajes de cobranza para WhatsApp', () => {
   assert.equal(typeof summary.activeCourtBlocks, 'number');
   assert.equal(typeof summary.activeScholarships, 'number');
 });
+
+test('pantallas de operación 0.9, apto en perfil y turnos se renderizan correctamente', async () => {
+  const { pageHtml } = await import('../public/ui.js');
+  const state = makeDemo(day);
+  submitMedicalCert(state, 'ana', { issued: day, expires: shiftDay(day, 180), doctor: 'Dra. Gómez' }, day);
+  assert.match(pageHtml('perfil', '', state), /Apto médico digital/);
+  assert.match(pageHtml('perfil', '', state), /pendiente de verificación/);
+  assert.match(pageHtml('admin', 'operacion', state), /Operación 0\.9/);
+  assert.match(pageHtml('admin', 'operacion', state), /Bandeja de aptos médicos/);
+  assert.match(pageHtml('admin', 'operacion', state), /Cobranza por WhatsApp/);
+  assert.match(pageHtml('turnos', '', state), /Turnos e invitados/);
+});

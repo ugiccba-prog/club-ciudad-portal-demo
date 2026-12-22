@@ -3,15 +3,15 @@ import { fitness, log } from './records.js';
 
 const PORTAL_URL = 'https://machadojuanignacio-coder.github.io/club-ciudad-portal-demo/#cuenta';
 
-const textOf = (value, max = 140) => String(value || '').trim().replace(/\s+/g, ' ').slice(0, max);
+const opTextOf = (value, max = 140) => String(value || '').trim().replace(/\s+/g, ' ').slice(0, max);
 
-const isIsoDay = value => {
+const opIsIsoDay = value => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ''))) return false;
   const parsed = new Date(String(value) + 'T12:00:00Z');
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 };
 
-const notifyMember = (account, title, detail, route, day) => {
+const opNotifyMember = (account, title, detail, route, day) => {
   account.inbox ??= [];
   account.inbox.unshift({
     id: 'av-' + crypto.randomUUID(),
@@ -30,12 +30,12 @@ const notifyMember = (account, title, detail, route, day) => {
 export function submitMedicalCert(state, memberId, values = {}, day = today()) {
   const person = registry(state).find(item => item.id === memberId && item.active);
   if (!person) throw new Error('Solo un socio activo puede informar la renovación de apto médico.');
-  const issued = textOf(values.issued || day, 10);
-  const expires = textOf(values.expires, 10);
-  const doctor = textOf(values.doctor, 80);
-  const license = textOf(values.license, 40);
-  const reference = textOf(values.reference, 80);
-  if (!isIsoDay(issued) || !isIsoDay(expires)) {
+  const issued = opTextOf(values.issued || day, 10);
+  const expires = opTextOf(values.expires, 10);
+  const doctor = opTextOf(values.doctor, 80);
+  const license = opTextOf(values.license, 40);
+  const reference = opTextOf(values.reference, 80);
+  if (!opIsIsoDay(issued) || !opIsIsoDay(expires)) {
     throw new Error('Indicá fechas válidas de emisión y vencimiento.');
   }
   if (expires <= issued) {
@@ -80,11 +80,11 @@ export function approveMedicalCert(state, certId, actor = 'Secretaría', day = t
   const account = current(state, cert.member);
   if (!account) throw new Error('No encontramos la cuenta del socio.');
   cert.status = 'approved';
-  cert.reviewedBy = textOf(actor, 60);
+  cert.reviewedBy = opTextOf(actor, 60);
   cert.reviewedAt = day;
   account.fit = cert.expires;
   log(state, cert.member, actor, 'Apto médico aprobado hasta ' + cert.expires + ' (' + cert.doctor + ').');
-  notifyMember(
+  opNotifyMember(
     account,
     'Apto médico aprobado',
     'Tu apto médico quedó vigente hasta el ' + cert.expires + '.',
@@ -95,18 +95,18 @@ export function approveMedicalCert(state, certId, actor = 'Secretaría', day = t
 }
 
 export function rejectMedicalCert(state, certId, reason, actor = 'Secretaría', day = today()) {
-  const cleanReason = textOf(reason, 180);
+  const cleanReason = opTextOf(reason, 180);
   if (cleanReason.length < 5) throw new Error('Indicá el motivo del rechazo para avisarle al socio.');
   const cert = (state.medicalCerts || []).find(item => item.id === certId && item.status === 'pending');
   if (!cert) throw new Error('No encontramos una solicitud de apto pendiente con ese identificador.');
   const account = current(state, cert.member);
   cert.status = 'rejected';
   cert.reason = cleanReason;
-  cert.reviewedBy = textOf(actor, 60);
+  cert.reviewedBy = opTextOf(actor, 60);
   cert.reviewedAt = day;
   if (account) {
     log(state, cert.member, actor, 'Apto médico rechazado: ' + cleanReason);
-    notifyMember(
+    opNotifyMember(
       account,
       'Apto médico observado',
       'Necesitamos revisar tu apto médico: ' + cleanReason,
@@ -160,13 +160,13 @@ export function isSlotBlocked(state, slot) {
 }
 
 export function blockCourtSlot(state, values = {}, actor = 'Administración', day = today()) {
-  const facility = textOf(values.facility || values.court, 60);
-  const date = textOf(values.date, 10);
-  const start = textOf(values.start, 5);
-  const end = textOf(values.end, 5);
-  const reason = textOf(values.reason, 120);
+  const facility = opTextOf(values.facility || values.court, 60);
+  const date = opTextOf(values.date, 10);
+  const start = opTextOf(values.start, 5);
+  const end = opTextOf(values.end, 5);
+  const reason = opTextOf(values.reason, 120);
   if (!facility) throw new Error('Indicá la cancha o espacio a bloquear.');
-  if (!isIsoDay(date) || date < day) throw new Error('Indicá una fecha igual o posterior a hoy.');
+  if (!opIsIsoDay(date) || date < day) throw new Error('Indicá una fecha igual o posterior a hoy.');
   if (!/^\d{2}:\d{2}$/.test(start) || !/^\d{2}:\d{2}$/.test(end) || end <= start) {
     throw new Error('Indicá una franja horaria válida.');
   }
@@ -197,7 +197,7 @@ export function blockCourtSlot(state, values = {}, actor = 'Administración', da
     end,
     reason,
     active: true,
-    createdBy: textOf(actor, 60),
+    createdBy: opTextOf(actor, 60),
     createdAt: day
   };
   state.courtBlocks.unshift(block);
@@ -208,7 +208,7 @@ export function removeCourtBlock(state, blockId, actor = 'Administración', day 
   const block = (state.courtBlocks || []).find(item => item.id === blockId && item.active);
   if (!block) throw new Error('No encontramos un bloqueo activo con ese identificador.');
   block.active = false;
-  block.removedBy = textOf(actor, 60);
+  block.removedBy = opTextOf(actor, 60);
   block.removedAt = day;
   return block;
 }
@@ -264,7 +264,7 @@ export function notifyNextCourtWait(state, slotId, day = today()) {
   next.offeredAt = day;
   const account = current(state, next.member);
   if (account) {
-    notifyMember(
+    opNotifyMember(
       account,
       'Se liberó el turno en lista de espera',
       next.facility + ' · ' + next.date + ' ' + next.time + ' ya está disponible para reservar.',
@@ -304,8 +304,8 @@ export function saveScholarship(state, memberId, values = {}, actor = 'Administr
   if (!person) throw new Error('No encontramos al socio.');
   const account = current(state, memberId);
   const percent = Number(values.percent);
-  const reason = textOf(values.reason, 140);
-  const until = textOf(values.until, 10);
+  const reason = opTextOf(values.reason, 140);
+  const until = opTextOf(values.until, 10);
 
   if (!Number.isInteger(percent) || percent < 0 || percent > 100) {
     throw new Error('El porcentaje de beca o descuento debe estar entre 0 y 100.');
@@ -316,7 +316,7 @@ export function saveScholarship(state, memberId, values = {}, actor = 'Administr
     return null;
   }
   if (reason.length < 4) throw new Error('Indicá el motivo de la beca o convenio.');
-  if (until && (!isIsoDay(until) || until < day)) {
+  if (until && (!opIsIsoDay(until) || until < day)) {
     throw new Error('La fecha de vigencia debe ser válida y no anterior a hoy.');
   }
 
@@ -324,7 +324,7 @@ export function saveScholarship(state, memberId, values = {}, actor = 'Administr
     percent,
     reason,
     until: until || '',
-    updatedBy: textOf(actor, 60),
+    updatedBy: opTextOf(actor, 60),
     updatedAt: day
   };
   log(state, memberId, actor, 'Beca del ' + percent + '% asignada (' + reason + ')' + (until ? ' hasta ' + until : '') + '.');

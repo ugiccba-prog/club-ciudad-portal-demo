@@ -20,6 +20,10 @@ import {
 } from './administracion.js';
 import { adjustFields, collectionFields, collectionsView, debitResultFields, expenseFields, importDraft, lateFeeFields } from './administracion-ui.js';
 import {
+  approveMedicalCert, blockCourtSlot, joinCourtWaitlist, leaveCourtWaitlist, notifyNextCourtWait, rejectMedicalCert,
+  removeCourtBlock, saveScholarship, submitMedicalCert, whatsappCollectionMessage
+} from './operacion.js';
+import {
   createStorage, renderPage, afterRender, extraActions, personModalExtras, onPersonSaved, onMemberEvent, onDuesIssued
 } from './platform.js';
 import { personFields, activityFields, activeNotices, backLink, directoryView, memberDirectory, escapeHtml, external, icon, navLinks, pageHtml } from './ui.js';
@@ -717,6 +721,43 @@ const actions = {
     });
     render();
     notify('Bandeja marcada como leída.');
+  },
+  'approve-medical': async id => {
+    if (!permitted(role,'record')) return notify('Este perfil no puede aprobar aptos médicos.');
+    await update(draft => approveMedicalCert(draft, id, employees[role] || role));
+    render();
+    notify('Apto médico aprobado y legajo actualizado.');
+  },
+  'reject-medical': id => {
+    if (!permitted(role,'record')) return notify('Este perfil no puede rechazar aptos médicos.');
+    modal('Rechazar apto médico','<label class="field">Motivo del rechazo<textarea name="reason" required minlength="5" maxlength="180" placeholder="Ej. Falta firma o sello del profesional"></textarea></label>',
+      (draft,_memberId,formValues,actor)=>{
+        rejectMedicalCert(draft, id, String(formValues.get('reason') || ''), employees[actor] || actor);
+        return {message:'Apto médico observado. Se avisó al socio.'};
+      },'Rechazar');
+  },
+  'remove-court-block': async id => {
+    if (!permitted(role,'edit-activity')) return notify('Este perfil no puede liberar bloqueos de cancha.');
+    await update(draft => removeCourtBlock(draft, id, employees[role] || role));
+    render();
+    notify('Bloqueo de cancha liberado.');
+  },
+  'join-court-wait': async slotId => {
+    const selected = state.memberId;
+    await update(draft => joinCourtWaitlist(draft, selected, slotId));
+    render();
+    notify('Te anotaste en la lista de espera de ese horario.');
+  },
+  'leave-court-wait': async slotId => {
+    const selected = state.memberId;
+    await update(draft => leaveCourtWaitlist(draft, selected, slotId));
+    render();
+    notify('Saliste de la lista de espera.');
+  },
+  'copy-wa': async memberId => {
+    const msg = whatsappCollectionMessage(state, memberId);
+    if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(msg);
+    notify('Mensaje de WhatsApp copiado al portapapeles.');
   }
 };
 
@@ -740,6 +781,26 @@ document.addEventListener('submit', async event => {
     if (form.id === 'search-form') {
       const query = String(values.get('q') || '').trim();
       if (query) location.hash = '#buscar/'+encodeURIComponent(query);
+    }
+    if (form.id === 'medical-cert-form') {
+      const payload = Object.fromEntries(values);
+      await update(draft => submitMedicalCert(draft, selected, payload));
+      render();
+      notify('Renovación de apto médico enviada para verificación.');
+    }
+    if (form.id === 'court-block-form') {
+      if (!permitted(role,'edit-activity')) return notify('Este perfil no puede bloquear canchas.');
+      const payload = Object.fromEntries(values);
+      await update(draft => blockCourtSlot(draft, payload, employees[role] || role));
+      render();
+      notify('Franja bloqueada en la agenda de turnos.');
+    }
+    if (form.id === 'scholarship-form') {
+      if (!permitted(role,'person')) return notify('Este perfil no puede modificar becas.');
+      const payload = Object.fromEntries(values);
+      await update(draft => saveScholarship(draft, payload.memberId, payload, employees[role] || role));
+      render();
+      notify('Beca o descuento actualizado en la ficha.');
     }
     if (form.id === 'counter-form') {
       if (!permitted(role,'counter-payment')) return notify('Este perfil no puede cobrar.');
