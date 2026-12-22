@@ -139,6 +139,10 @@ export function reserveDemo(state, memberId, slotId, guest, day = today()) {
   if (!registry(state).some(item=>item.id===memberId && item.active)) throw new Error('El integrante está inactivo.');
   const slot = makeSlots(day).find(item => item.id === slotId);
   if (!slot || isSlotOccupied(state, slotId)) throw new Error('Ese turno ya no está disponible.');
+  const block = (state.courtBlocks || []).find(item =>
+    item.active && item.facility === slot.facility && item.date === slot.date && item.start < slot.end && slot.time < item.end
+  );
+  if (block) throw new Error('La cancha está bloqueada: ' + block.reason + '.');
   const account = current(state, memberId);
   if (account.charges.some(item => item.due < day)) throw new Error('Para reservar, regularizá primero la deuda vencida.');
   if (account.reservations.some(item => item.date === slot.date && item.time < slot.end && slot.time < item.end)) {
