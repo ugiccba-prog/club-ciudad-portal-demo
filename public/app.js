@@ -543,7 +543,7 @@ const actions = {
   'access-suspend': id => {
     const person = registry(state).find(item => item.id === id);
     if (!person) return;
-    modal('Suspender ingreso · '+person.name,'<p>El carné queda observado en el control de ingreso hasta que se rehabilite. El socio recibe un aviso.</p>'+
+    modal('Suspender ingreso · '+person.name,'<p>El carnet queda observado en el control de ingreso hasta que se rehabilite. El socio recibe un aviso.</p>'+
       '<label class="field">Motivo<input name="reason" required minlength="5" maxlength="200"></label>',
       (draft,memberId,values,actor) => {
         suspendAccess(draft,memberId,values.get('reason'),staffName(actor));
@@ -553,7 +553,7 @@ const actions = {
   'access-restore': id => {
     const person = registry(state).find(item => item.id === id);
     if (!person) return;
-    modal('Rehabilitar ingreso · '+person.name,'<p>El carné vuelve a habilitar el ingreso si no hay otras observaciones (apto, documentación o deuda).</p>',
+    modal('Rehabilitar ingreso · '+person.name,'<p>El carnet vuelve a habilitar el ingreso si no hay otras observaciones (apto, documentación o deuda).</p>',
       (draft,memberId,values,actor) => { restoreAccess(draft,memberId,staffName(actor)); return 'Ingreso rehabilitado.'; },'Rehabilitar',id);
   },
   'collections-all': () => { collectionsView.limit = Infinity; render(); },
@@ -800,7 +800,7 @@ document.addEventListener('submit', async event => {
       });
       render();
       document.querySelector('#access-form input')?.focus();
-      notify(reading.person.name+' · '+reading.label+(reading.stale ? ' · Código de otro día: pedí el carné actualizado.' : ''));
+      notify(reading.person.name+' · '+reading.label+(reading.stale ? ' · Código de otro día: pedí el carnet actualizado.' : ''));
     }
     if (form.id === 'guest-form') {
       const pass = await update(draft => inviteGuest(draft,selected,Object.fromEntries(values)));

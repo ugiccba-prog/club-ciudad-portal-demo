@@ -53,7 +53,7 @@ Cada actualización se integra en `main`, se empaqueta como instalador firmado p
 
 - **Eventos y entradas**: el socio compra o reserva entradas para él y sus invitados; se cargan a su cuenta y cada entrada tiene QR. Administración crea eventos, ve la venta y el listado.
 - **Pases de invitado**: QR por invitado y por día, con límite mensual de ejemplo por grupo familiar (4). Se valida una sola vez en el ingreso.
-- **Control de ingreso**: además del carné, lee pases de invitado y entradas, y avisa si es de otro día, si ya se usó o si la entrada está impaga.
+- **Control de ingreso**: además del carnet, lee pases de invitado y entradas, y avisa si es de otro día, si ya se usó o si la entrada está impaga.
 - **Lista de espera**: si una actividad no tiene vacantes, el socio se anota. Cuando se libera un lugar se le ofrece por 48 horas y le llega un aviso.
 - **Asistencia**: planilla de presentes por clase pensada para el celular del profe (nuevo perfil Profesora), con porcentaje por socio y exportación.
 - **Hacete socio**: solicitud de alta online; Secretaría la aprueba (crea la ficha, el número y el aviso de bienvenida) o la rechaza con motivo.
@@ -67,7 +67,7 @@ Cada actualización se integra en `main`, se empaqueta como instalador firmado p
 
 Las ideas se tomaron de otros sistemas de gestión de clubes. El detalle y las fuentes están en `docs/mejoras-0.6.md`.
 
-- **Mi carné**: carné digital con QR del día, estado del socio y carnés de la familia.
+- **Mi carnet**: carnet digital con QR del día, estado del socio y carnets de la familia.
 - **Turnos**: grilla de 7 días con 5 canchas y filtro por deporte. Si hay deuda vencida, no se puede reservar.
 - **Beneficios**: convenios de ejemplo para socios.
 - **Comunicados** (Administración): avisos segmentados con conteo de enviados y leídos, más un recordatorio de deuda listo para enviar.
@@ -85,7 +85,7 @@ Las ideas se tomaron de otros sistemas de gestión de clubes. El detalle y las f
 | Pagos online | Consulta de operaciones registradas en la demo |
 | Actividades | Catálogo, horarios, arancel mensual y preparación del pago de una actividad inscripta |
 | Mis inscripciones | Altas y bajas de ejemplo por integrante |
-| Mi carné | Credencial digital con QR del día y estado para ingresar |
+| Mi carnet | Credencial digital con QR del día y estado para ingresar |
 | Turnos e invitados | Grilla de 7 días, filtro por deporte, reserva, invitado opcional, cancelación, exportación a calendario y bloqueo por deuda vencida |
 | Beneficios | Convenios de ejemplo para socios |
 | Débito automático | Consulta del estado y simulación de adhesión o baja |
@@ -97,7 +97,7 @@ Las ideas se tomaron de otros sistemas de gestión de clubes. El detalle y las f
 ## Código e integración
 
 - `public/data.js` reúne datos ficticios, novedades de muestra y rutas verificadas del portal vigente.
-- `public/club.js` reúne carné, control de ingreso, comunicados, indicadores y padrón de ejemplo. `public/extras.js` dibuja esas pantallas. `public/qr.js` es qrcode-generator 1.4.4 (MIT).
+- `public/club.js` reúne carnet, control de ingreso, comunicados, indicadores y padrón de ejemplo. `public/extras.js` dibuja esas pantallas. `public/qr.js` es qrcode-generator 1.4.4 (MIT).
 - `public/domain.js` contiene reglas de demostración para pagos, aranceles, turnos, búsquedas y exportaciones.
 - `public/ui.js` renderiza las secciones y sus accesos al portal oficial.
 - `public/app.js` maneja navegación, diálogos, almacenamiento local e instalación.

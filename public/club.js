@@ -2,7 +2,7 @@ import { categories, catalog, current, makeSlots, registry, shiftDay, today, tot
 import { gate, fitness } from './records.js';
 import { qrcode } from './qr.js';
 
-/* Carné digital ------------------------------------------------------------ */
+/* Carnet digital ------------------------------------------------------------ */
 
 export function memberToken(person, day = today()) {
   return 'CCBA|' + person.number + '|' + day;
@@ -16,7 +16,7 @@ export function parseMemberCode(text) {
   return null;
 }
 
-export function qrSvg(text, label = 'Código QR del carné') {
+export function qrSvg(text, label = 'Código QR del carnet') {
   const code = qrcode(0, 'M');
   code.addData(text);
   code.make();
@@ -39,18 +39,18 @@ const standingLabels = {
   'Baja': ['Socio dado de baja', 'late']
 };
 
-export function standing(state, person) {
-  const result = gate(state, person);
+export function standing(state, person, day = today()) {
+  const result = gate(state, person, day);
   const [label, tone] = standingLabels[result] || [result, 'warn'];
   return {result, label, tone, allowed: result === 'Habilitado'};
 }
 
 export function checkAccess(state, text, day = today()) {
   const parsed = parseMemberCode(text);
-  if (!parsed) throw new Error('Ingresá un número de socio o leé el código del carné.');
+  if (!parsed) throw new Error('Ingresá un número de socio o leé el código del carnet.');
   const person = registry(state).find(item => item.number.toUpperCase() === parsed.number);
   if (!person) throw new Error('No encontramos un socio con ese número.');
-  const reading = standing(state, person);
+  const reading = standing(state, person, day);
   const stale = parsed.issued && parsed.issued !== day;
   return {person, ...reading, stale, reasons: accessReasons(state, person, day)};
 }
@@ -61,7 +61,7 @@ export function accessReasons(state, person, day = today()) {
   if (!person.active) reasons.push('El socio figura dado de baja.');
   if (account.blocked) reasons.push('Tiene un bloqueo administrativo vigente.');
   if (!account.docs) reasons.push('Falta verificar la documentación.');
-  const fit = fitness(account);
+  const fit = fitness(account, day);
   if (fit !== 'Vigente') reasons.push('Apto médico: ' + fit.toLowerCase() + '.');
   const overdue = total(account.charges.filter(item => item.due < day));
   if (overdue) reasons.push('Deuda vencida de $ ' + overdue.toLocaleString('es-AR') + '.');
@@ -95,7 +95,7 @@ export function audience(state, segment, day = today()) {
     if (kind === 'todos') return true;
     if (kind === 'saldo') return account.charges.length > 0;
     if (kind === 'vencido') return account.charges.some(item => item.due < day);
-    if (kind === 'apto') return fitness(account) !== 'Vigente';
+    if (kind === 'apto') return fitness(account, day) !== 'Vigente';
     if (kind === 'categoria') return person.plan === value;
     if (kind === 'actividad') return account.enrollments.includes(value);
     return false;
@@ -190,9 +190,9 @@ export function collectionRate(state, day = today()) {
 /* Beneficios (catálogo de ejemplo) ----------------------------------------- */
 
 export const benefits = [
-  {id: 'optica', area: 'Salud', title: '15% en ópticas adheridas', detail: 'Presentá tu carné digital al pagar. Ejemplo para la demo.', tag: 'Ejemplo'},
-  {id: 'deportes', area: 'Indumentaria', title: '10% en artículos deportivos', detail: 'Válido de lunes a jueves con el carné vigente. Ejemplo para la demo.', tag: 'Ejemplo'},
-  {id: 'buffet', area: 'Club', title: 'Menú del día con precio de socio', detail: 'En el buffet del club, mostrando el carné. Ejemplo para la demo.', tag: 'Ejemplo'},
+  {id: 'optica', area: 'Salud', title: '15% en ópticas adheridas', detail: 'Presentá tu carnet digital al pagar. Ejemplo para la demo.', tag: 'Ejemplo'},
+  {id: 'deportes', area: 'Indumentaria', title: '10% en artículos deportivos', detail: 'Válido de lunes a jueves con el carnet vigente. Ejemplo para la demo.', tag: 'Ejemplo'},
+  {id: 'buffet', area: 'Club', title: 'Menú del día con precio de socio', detail: 'En el buffet del club, mostrando el carnet. Ejemplo para la demo.', tag: 'Ejemplo'},
   {id: 'colonia', area: 'Familia', title: 'Descuento por hermanos en Colonia', detail: 'El segundo integrante del grupo familiar abona menos. Ejemplo para la demo.', tag: 'Ejemplo'},
   {id: 'invitados', area: 'Club', title: 'Dos invitados por mes sin cargo', detail: 'Registralos al reservar un turno. Ejemplo para la demo.', tag: 'Ejemplo'},
   {id: 'farmacia', area: 'Salud', title: '8% en farmacias adheridas', detail: 'Sobre productos de venta libre. Ejemplo para la demo.', tag: 'Ejemplo'}

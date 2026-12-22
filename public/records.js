@@ -17,17 +17,17 @@ export function log(s, id, role, text) {
   (a.history ??= []).unshift({at: new Date().toISOString(), who: employees[role] || role, text});
 }
 
-export function fitness(a) {
-  return !a.fit ? 'Sin apto' : a.fit < today() ? 'Vencido' : a.fit <= shiftDay(today(), 30) ? 'Por vencer' : 'Vigente';
+export function fitness(a, day = today()) {
+  return !a.fit ? 'Sin apto' : a.fit < day ? 'Vencido' : a.fit <= shiftDay(day, 30) ? 'Por vencer' : 'Vigente';
 }
 
-export function gate(s, p) {
+export function gate(s, p, day = today()) {
   const a = current(s, p.id);
   if (!p.active) return 'Baja';
   if (a.blocked) return 'Bloqueo administrativo';
   if (!a.docs) return 'Documentación pendiente';
-  if (!a.fit || a.fit < today()) return 'Revisar apto';
-  if (a.charges.some(c => c.due < today())) return 'Revisar deuda';
+  if (!a.fit || a.fit < day) return 'Revisar apto';
+  if (a.charges.some(c => c.due < day)) return 'Revisar deuda';
   return 'Habilitado';
 }
 

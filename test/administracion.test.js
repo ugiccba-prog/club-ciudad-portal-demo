@@ -45,7 +45,7 @@ test('los recordatorios llegan a la bandeja y no se repiten el mismo día', () =
   assert.equal(collectionSummary(state, day).untouched, 2, 'el aviso automático no cuenta como gestión');
 });
 
-test('suspender el ingreso bloquea el carné y se puede rehabilitar', () => {
+test('suspender el ingreso bloquea el carnet y se puede rehabilitar', () => {
   const state = withDebt();
   const ana = registry(state).find(person => person.id === 'ana');
   assert.throws(() => suspendAccess(state, 'ana', 'no', 'Dirección', day), /motivo/);
@@ -90,7 +90,7 @@ test('el recargo por mora es mensual, respeta los días de gracia y no cobra dos
 
 test('los ajustes de cuenta suman cargos, bonifican y anulan siempre con motivo', () => {
   const state = makeDemo(day);
-  const charge = {kind: 'cargo', label: 'Reposición de carné', amount: '3000', due: shiftDay(day, 5)};
+  const charge = {kind: 'cargo', label: 'Reposición de carnet', amount: '3000', due: shiftDay(day, 5)};
   assert.throws(() => adjustAccount(state, 'ana', {...charge, reason: 'x'}, 'Tesorería', day), /motivo/);
   const added = adjustAccount(state, 'ana', {...charge, reason: 'Pedido del socio'}, 'Tesorería', day);
   assert.equal(current(state, 'ana').charges.at(-1).amount, 3000);

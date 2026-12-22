@@ -197,7 +197,7 @@ export function eventFields(event) {
 export const reportList = [
   ['padron', 'Padrón completo', 'Número, categoría, estado, titular, apto médico, saldo y actividades.'],
   ['morosos', 'Morosos con antigüedad', 'Deuda vencida, vencimiento más antiguo, días de atraso y correo.'],
-  ['accesos', 'Control de ingreso', 'Últimas 300 lecturas de carnés, pases y entradas.'],
+  ['accesos', 'Control de ingreso', 'Últimas 300 lecturas de carnets, pases y entradas.'],
   ['entradas', 'Entradas de eventos', 'Listado por evento con tipo e ingreso.'],
   ['solicitudes', 'Solicitudes de alta', 'Pendientes, aprobadas y rechazadas con motivo.']
 ];

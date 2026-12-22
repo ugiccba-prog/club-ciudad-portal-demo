@@ -19,7 +19,7 @@ function portrait(account, person, size = '') {
     : '<span class="portrait initials '+size+'" aria-hidden="true">'+escapeHtml(initialsOf(person.name))+'</span>';
 }
 
-/* Carné digital ------------------------------------------------------------ */
+/* Carnet digital ------------------------------------------------------------ */
 
 export function carnetPage(state) {
   const person = registry(state).find(item => item.id === state.memberId);
@@ -27,7 +27,7 @@ export function carnetPage(state) {
   const reading = standing(state, person);
   const day = today();
   const relatives = family(state).filter(item => item.id !== person.id);
-  const credential = '<article class="credential" aria-label="Carné digital de '+escapeHtml(person.name)+'">'+
+  const credential = '<article class="credential" aria-label="Carnet digital de '+escapeHtml(person.name)+'">'+
     '<header><img src="'+escapeHtml(crestSource())+'" alt="" width="34" height="45"><div><strong>Club Ciudad</strong><small>de Buenos Aires</small></div><span class="credential-kind">Socio</span></header>'+
     '<div class="credential-body">'+portrait(account, person)+'<div><h2>'+escapeHtml(person.name)+'</h2><p>'+escapeHtml(person.number)+' · '+escapeHtml(person.plan)+'</p>'+
     '<span class="credential-state '+reading.tone+'">'+escapeHtml(reading.label)+'</span></div></div>'+
@@ -37,14 +37,14 @@ export function carnetPage(state) {
   const help = card('Estado para ingresar', reasons.length
     ? '<p>Antes de tu próximo ingreso conviene resolver:</p>'+list(reasons.map(text => row(escapeHtml(text), '', '', 'avisos')).join(''))+
       '<div class="actions">'+link('cuenta', 'Ver mi cuenta', 'primary')+'</div>'
-    : '<p>Todo en orden. El personal verá tu carné en verde.</p>'+status('Habilitado', 'green'));
-  const others = relatives.length ? card('Carnés de mi familia', list(relatives.map(item => {
+    : '<p>Todo en orden. El personal verá tu carnet en verde.</p>'+status('Habilitado', 'green'));
+  const others = relatives.length ? card('Carnets de mi familia', list(relatives.map(item => {
     const other = standing(state, item);
-    return row(escapeHtml(item.name), escapeHtml(item.number)+' · '+escapeHtml(item.plan)+' '+status(other.label, toneClass[other.tone]), action('switch-member', 'Ver carné', item.id), 'carnet');
+    return row(escapeHtml(item.name), escapeHtml(item.number)+' · '+escapeHtml(item.plan)+' '+status(other.label, toneClass[other.tone]), action('switch-member', 'Ver carnet', item.id), 'carnet');
   }).join(''))) : '';
-  return heading('Mi carné digital', 'Credencial del integrante seleccionado. El código cambia cada día.', action('print', 'Imprimir carné'))+
+  return heading('Mi carnet digital', 'Credencial del integrante seleccionado. El código cambia cada día.', action('print', 'Imprimir carnet'))+
     '<div class="grid split carnet-layout"><div>'+credential+'</div><div class="stack">'+help+others+
-    card('Beneficios para socios', '<p>Descuentos y servicios con tu carné vigente.</p>'+link('beneficios', 'Ver beneficios'))+'</div></div>';
+    card('Beneficios para socios', '<p>Descuentos y servicios con tu carnet vigente.</p>'+link('beneficios', 'Ver beneficios'))+'</div></div>';
 }
 
 /* Beneficios --------------------------------------------------------------- */
@@ -53,7 +53,7 @@ export function benefitsPage(state) {
   const person = registry(state).find(item => item.id === state.memberId);
   const reading = standing(state, person);
   const areas = [...new Set(benefits.map(item => item.area))];
-  return heading('Beneficios', 'Catálogo de ejemplo para mostrar cómo se verían los convenios del club.', link('carnet', 'Mostrar mi carné', 'primary'))+
+  return heading('Beneficios', 'Catálogo de ejemplo para mostrar cómo se verían los convenios del club.', link('carnet', 'Mostrar mi carnet', 'primary'))+
     (reading.allowed ? '' : '<p class="notice-bar">'+icon('avisos')+'<span>Algunos beneficios piden la cuota al día. Tu estado actual: <strong>'+escapeHtml(reading.label)+'</strong>.</span></p>')+
     areas.map(area => '<h2 class="section-title">'+escapeHtml(area)+'</h2><div class="grid cards benefit-grid">'+
       benefits.filter(item => item.area === area).map(item => '<section class="panel benefit">'+box('beneficios')+'<div><h3>'+escapeHtml(item.title)+'</h3><p>'+escapeHtml(item.detail)+'</p>'+status(item.tag)+'</div></section>').join('')+
@@ -128,7 +128,7 @@ export function accessPage(state, role) {
   const log = state.accessLog || [];
   const last = log[0];
   const person = last && registry(state).find(item => item.id === last.member);
-  let result = '<div class="gate-result idle">'+icon('carnet')+'<p>Escaneá el carné o escribí el número de socio.</p></div>';
+  let result = '<div class="gate-result idle">'+icon('carnet')+'<p>Escaneá el carnet o escribí el número de socio.</p></div>';
   if (last?.kind) {
     result = '<div class="gate-result '+(last.tone || 'warn')+'" role="status"><span class="portrait initials large" aria-hidden="true">'+icon(last.kind === 'invitado' ? 'invitados' : 'eventos')+'</span>'+
       '<div><span class="gate-verdict">'+escapeHtml(last.result)+'</span><h2>'+escapeHtml(last.name)+'</h2><p>'+escapeHtml(last.title || '')+' · '+clockTime(last.at)+'</p>'+
@@ -148,7 +148,7 @@ export function accessPage(state, role) {
     status(item.result, item.allowed ? 'green' : 'amber'), item.kind === 'invitado' ? 'invitados' : item.kind ? 'eventos' : 'carnet')).join('');
   return heading('Control de ingreso', 'Compatible con lectores QR USB: el lector escribe el código y confirma solo.')+
     '<div class="grid split"><section class="panel"><form id="access-form" class="search access-search">'+icon('carnet')+
-    '<input name="code" aria-label="Código del carné o número de socio" placeholder="Carné, pase de invitado, entrada o número (ej. DEMO-1042)" autocomplete="off" required maxlength="60" '+(allowed ? 'autofocus' : 'disabled')+'>'+
+    '<input name="code" aria-label="Código del carnet o número de socio" placeholder="Carnet, pase de invitado, entrada o número (ej. DEMO-1042)" autocomplete="off" required maxlength="60" '+(allowed ? 'autofocus' : 'disabled')+'>'+
     '<button class="button primary" '+(allowed ? '' : 'disabled')+'>Verificar</button></form>'+result+'</section>'+
     '<div class="stack"><div class="figures access-stats">'+
     '<div><small>Ingresos hoy</small><strong>'+todayLog.length+'</strong></div>'+

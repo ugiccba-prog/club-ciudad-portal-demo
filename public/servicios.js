@@ -61,7 +61,7 @@ export function approveApplication(state, id, actor, expected) {
     enrolled = activity.title;
   }
   notifyMember(state, person.id, {id: 'bienvenida-' + person.id, title: 'Bienvenida al Club Ciudad',
-    detail: 'Tu número de socio es ' + person.number + '. Ya podés ver tu carné digital.', route: 'carnet'});
+    detail: 'Tu número de socio es ' + person.number + '. Ya podés ver tu carnet digital.', route: 'carnet'});
   Object.assign(application, {status: 'aprobada', decided: nowStamp(), by: actor, memberId: person.id, number: person.number, enrolled});
   return {person, enrolled};
 }

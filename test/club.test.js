@@ -10,7 +10,7 @@ import { activeNotices, pageHtml } from '../public/ui.js';
 
 const day = '2026-12-11';
 
-test('el carné genera un código del día que el control de ingreso reconoce', () => {
+test('el carnet genera un código del día que el control de ingreso reconoce', () => {
   const state = makeDemo(day);
   const ana = registry(state).find(person => person.id === 'ana');
   const token = memberToken(ana, day);
@@ -85,7 +85,7 @@ test('el padrón de ejemplo es realista, se carga una vez y no ensucia la concil
 test('las pantallas nuevas se renderizan y escapan el contenido', () => {
   const state = makeDemo(day);
   current(state).inbox = [{id:'x', title:'<b>Aviso</b>', detail:'<img src=x>', at:'2026-12-11T12:00:00Z', kind:'club'}];
-  assert.match(pageHtml('carnet', '', state, ''), /Mi carné digital/);
+  assert.match(pageHtml('carnet', '', state, ''), /Mi carnet digital/);
   assert.match(pageHtml('beneficios', '', state, ''), /Beneficios/);
   assert.match(pageHtml('turnos', '', state, ''), /data-action="book"/);
   assert.match(pageHtml('admin', 'comunicados', state, ''), /bulletin-form/);

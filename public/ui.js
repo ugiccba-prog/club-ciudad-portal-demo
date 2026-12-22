@@ -35,9 +35,9 @@ const paths = {
 };
 export const icon = name => '<svg viewBox="0 0 24 24" aria-hidden="true">' + paths[name] + '</svg>';
 export const escapeHtml = input => String(input ?? '').replace(/[&<>"']/g, letter => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[letter]);
-const nav = [['inicio','Inicio'],['cuenta','Mi cuenta'],['carnet','Carné'],['turnos','Turnos'],['actividades','Actividades'],['noticias','Noticias'],['perfil','Mi perfil']];
+const nav = [['inicio','Inicio'],['cuenta','Mi cuenta'],['carnet','Carnet'],['turnos','Turnos'],['actividades','Actividades'],['noticias','Noticias'],['perfil','Mi perfil']];
 const parent = {comprobantes:'cuenta',pagos:'cuenta',debito:'cuenta',libredeuda:'cuenta',inscripciones:'actividades',avisos:'perfil',buscar:'inicio',beneficios:'carnet',invitados:'carnet',eventos:'inicio',consultas:'perfil',asociarse:'inicio'};
-const backLabels = {inicio:'Inicio',cuenta:'Mi cuenta',actividades:'Actividades',carnet:'Mi carné',comprobantes:'Comprobantes',noticias:'Noticias',pagos:'Pagos',
+const backLabels = {inicio:'Inicio',cuenta:'Mi cuenta',actividades:'Actividades',carnet:'Mi carnet',comprobantes:'Comprobantes',noticias:'Noticias',pagos:'Pagos',
   'admin/panel':'Resumen',admin:'Socios','admin/turno':'Turno y arqueo','admin/recibos':'Cobros',tesoreria:'Tesorería','tesoreria/cierres':'Cierres',comision:'Indicadores'};
 /* Cada pantalla vuelve a la portada de su vista; solo las portadas (Inicio, Resumen,
    Turno y arqueo, Tesorería e Indicadores) no muestran el botón. */
@@ -87,7 +87,7 @@ function home(state) {
     '<div class="grid split"><div>'+
     card('Mi cuenta','<div class="balance"><div><p class="muted">Saldo pendiente</p><strong class="amount">'+currency(total(account.charges))+'</strong><p class="muted">'+(due ? 'Próximo vencimiento · '+formatDay(due) : 'Tu cuenta demo está al día.')+'</p></div>'+
       status(due ? 'Saldo pendiente' : 'Al día',due ? 'amber' : 'green')+'</div><div class="actions">'+link('cuenta','Ver cuenta','primary')+link('comprobantes','Comprobantes')+(pending ? link('pagos', pending === 1 ? '1 pago en proceso' : pending+' pagos en proceso') : '')+'</div>')+
-    '<section class="shortcuts"><h2>Accesos rápidos</h2><div class="tiles">'+[['carnet','carnet','Mi carné digital'],['turnos','turnos','Reservar turno'],['actividades','actividades','Actividades'],['eventos','eventos','Eventos y entradas'],['invitados','invitados','Invitar a alguien'],['beneficios','beneficios','Beneficios'],['consultas','consultas','Consultas'],['debito','debito','Débito automático']].map(([page,symbol,label])=>'<a href="#'+page+'">'+box(symbol)+label+'</a>').join('')+'</div></section></div>'+
+    '<section class="shortcuts"><h2>Accesos rápidos</h2><div class="tiles">'+[['carnet','carnet','Mi carnet digital'],['turnos','turnos','Reservar turno'],['actividades','actividades','Actividades'],['eventos','eventos','Eventos y entradas'],['invitados','invitados','Invitar a alguien'],['beneficios','beneficios','Beneficios'],['consultas','consultas','Consultas'],['debito','debito','Débito automático']].map(([page,symbol,label])=>'<a href="#'+page+'">'+box(symbol)+label+'</a>').join('')+'</div></section></div>'+
     '<div class="stack">'+card('Próximo turno',upcoming ? list(row(upcoming.facility,formatDay(upcoming.date)+' · '+upcoming.time,link('turnos','Ver turnos'),'turnos')) : empty('Todavía no tenés reservas.')+link('turnos','Ver disponibilidad'))+
     card('Novedades del club',list(news.slice(0,2).map(item => row(item.title,item.category,link('noticias/'+item.id,'Leer'),'noticias')).join(''))+link('noticias','Ver todas las novedades'))+'</div></div>';
 }

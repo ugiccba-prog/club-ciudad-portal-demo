@@ -136,7 +136,7 @@ export function adjustFields(state, memberId) {
   const day = today();
   const charges = adjustableCharges(current(state, memberId));
   return auField('Tipo de ajuste', '<select name="kind" data-toggle="kind">'+Object.entries(adjustmentKinds).map(([key, label]) => auOption(key, label)).join('')+'</select>')+
-    '<div data-when="kind" data-value="cargo">'+auField('Concepto', '<input name="label" required minlength="3" maxlength="80" placeholder="Ej. Reposición de carné">')+
+    '<div data-when="kind" data-value="cargo">'+auField('Concepto', '<input name="label" required minlength="3" maxlength="80" placeholder="Ej. Reposición de carnet">')+
       auField('Importe en pesos', '<input type="number" name="amount" required min="1" max="99999999">')+
       auField('Vencimiento', '<input type="date" name="due" required min="'+day+'" value="'+shiftDay(day, 10)+'">')+'</div>'+
     '<div data-when="kind" data-value="bonificacion|anulacion" hidden>'+(charges.length
